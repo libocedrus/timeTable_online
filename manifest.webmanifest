@@ -1,0 +1,17 @@
+{
+  "name": "timeTable",
+  "short_name": "timeTable",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef4eb",
+  "theme_color": "#eef4eb",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

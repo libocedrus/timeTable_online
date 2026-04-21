@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
+    <meta name="theme-color" content="#eef4eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="timeTable">
+    <title>timeTable</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/icons/icon.svg">
+    <link rel="stylesheet" href="./styles/reset.css">
+    <link rel="stylesheet" href="./styles/tokens.css">
+    <link rel="stylesheet" href="./styles/app.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">元梦之星农场时间计算器</p>
+          <h1>timeTable</h1>
+        </div>
+        <p class="device-note">PWA · iPhone 17 Pro Max 优化</p>
+      </header>
+
+      <nav class="module-tabs" id="moduleTabs" aria-label="模块切换"></nav>
+
+      <main id="appMain" class="main-stack"></main>
+    </div>
+
+    <template id="moduleTemplate">
+      <section class="module-panel">
+        <div class="card-stack">
+          <section class="card duration-card">
+            <div class="duration-grid"></div>
+          </section>
+
+          <section class="card mode-content-card">
+            <div class="mode-switch-row">
+              <div class="mode-switch" role="tablist" aria-label="首次中途切换">
+                <button type="button" class="mode-button is-active" data-mode="optimal">首次种植浇水</button>
+                <button type="button" class="mode-button" data-mode="midway">中途计算</button>
+              </div>
+            </div>
+
+            <div class="mode-content">
+              <section class="optimal-time-card">
+                <div class="card-title-row">
+                  <h3>开始时刻</h3>
+                </div>
+                <div class="datetime-layout">
+                  <div class="datetime-display">
+                    <button type="button" class="datetime-display-button">
+                      <span class="datetime-line datetime-date"></span>
+                      <span class="datetime-line datetime-time"></span>
+                    </button>
+                    <input class="datetime-input" type="datetime-local" step="1">
+                  </div>
+                  <div class="datetime-actions">
+                    <button type="button" class="ghost-button now-button">当前</button>
+                    <div class="stepper-stack">
+                      <button type="button" class="step-button" data-seconds="600">+10</button>
+                      <button type="button" class="step-button" data-seconds="-600">-10</button>
+                    </div>
+                    <div class="stepper-stack">
+                      <button type="button" class="step-button" data-seconds="60">+1</button>
+                      <button type="button" class="step-button" data-seconds="-60">-1</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="midway-inputs is-hidden"></section>
+            </div>
+          </section>
+
+          <section class="card optimal-inputs"></section>
+
+          <section class="card action-card">
+            <button type="button" class="primary-button compute-button">计算</button>
+            <p class="hint-text">已移除提醒事项和进度条，仅保留计算与时间表。</p>
+          </section>
+
+          <section class="card warning-card is-hidden">
+            <p class="warning-text"></p>
+          </section>
+
+          <section class="card result-card is-hidden">
+            <div class="result-heading">
+              <h3 class="result-title">结果时间表</h3>
+            </div>
+            <ol class="result-list"></ol>
+          </section>
+
+          <section class="card stats-card is-hidden">
+            <details open>
+              <summary>5天统计</summary>
+              <ol class="stats-list"></ol>
+            </details>
+          </section>
+        </div>
+      </section>
+    </template>
+
+    <script type="module" src="./scripts/app.js"></script>
+  </body>
+</html>

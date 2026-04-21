@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  --bg: #eef4eb;
+  --panel: rgba(255, 255, 255, 0.82);
+  --panel-strong: #ffffff;
+  --text: #163126;
+  --muted: #60736a;
+  --line: rgba(22, 49, 38, 0.1);
+  --shadow: 0 18px 40px rgba(32, 67, 53, 0.12);
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --space-1: 6px;
+  --space-2: 10px;
+  --space-3: 14px;
+  --space-4: 18px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --font-sans: "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --veg: #5b9f4d;
+  --ani: #cf8b37;
+  --fish: #2f8cbf;
+  --mach: #8c63bf;
+  --danger: #b63f3f;
+}
