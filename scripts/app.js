@@ -345,25 +345,101 @@ function formatOffset(targetTime) {
 function wireTimeGroups(panel, moduleState) {
   panel.querySelectorAll(".time-group").forEach((group) => {
     const inputs = [...group.querySelectorAll(".time-segment")];
-    inputs.forEach((input, index) => {
-      input.addEventListener("input", (event) => {
-        const digits = event.target.value.replace(/\D/g, "").slice(0, 2);
-        event.target.value = digits;
-        moduleState[event.target.name] = digits;
-        if (digits.length === 2 && index < inputs.length - 1) {
-          inputs[index + 1].focus();
-          inputs[index + 1].select();
-        }
-        persist();
+
+    inputs.forEach((input) => {
+      const normalized = normalizeSegmentValue(moduleState[input.name]);
+      input.value = normalized.display;
+      input.dataset.buffer = normalized.buffer;
+      input.addEventListener("focus", () => {
+        input.dataset.replace = "true";
+        input.select();
       });
+      input.addEventListener("click", () => {
+        input.dataset.replace = "true";
+        input.select();
+      });
+    });
+
+    inputs.forEach((input, index) => {
       input.addEventListener("keydown", (event) => {
-        if (event.key === "Backspace" && !event.target.value && index > 0) {
+        if (/^\d$/.test(event.key)) {
+          event.preventDefault();
+          if (input.dataset.replace === "true") {
+            input.dataset.buffer = "";
+            input.dataset.replace = "false";
+          }
+          const buffer = input.dataset.buffer || "";
+          if (buffer.length < 2) {
+            const nextBuffer = `${buffer}${event.key}`;
+            applySegmentValue(input, nextBuffer, moduleState);
+            return;
+          }
+          if (index < inputs.length - 1) {
+            const nextInput = inputs[index + 1];
+            nextInput.dataset.replace = "true";
+            nextInput.focus();
+            nextInput.select();
+            nextInput.dataset.buffer = "";
+            applySegmentValue(nextInput, event.key, moduleState);
+            return;
+          }
+          applySegmentValue(input, event.key, moduleState);
+          return;
+        }
+
+        if (event.key === "Backspace") {
+          event.preventDefault();
+          if (input.dataset.replace === "true") {
+            input.dataset.replace = "false";
+          }
+          const buffer = input.dataset.buffer || "";
+          if (buffer.length === 0) {
+            if (index > 0) {
+              const prevInput = inputs[index - 1];
+              prevInput.focus();
+              prevInput.select();
+              prevInput.dataset.replace = "false";
+              const prevBuffer = prevInput.dataset.buffer || "";
+              applySegmentValue(prevInput, prevBuffer.slice(0, -1), moduleState);
+            }
+            return;
+          }
+          applySegmentValue(input, buffer.slice(0, -1), moduleState);
+          return;
+        }
+
+        if (event.key === "ArrowLeft" && index > 0) {
+          event.preventDefault();
           inputs[index - 1].focus();
           inputs[index - 1].select();
+        }
+        if (event.key === "ArrowRight" && index < inputs.length - 1) {
+          event.preventDefault();
+          inputs[index + 1].focus();
+          inputs[index + 1].select();
         }
       });
     });
   });
+}
+
+function normalizeSegmentValue(rawValue) {
+  const digits = String(rawValue ?? "").replace(/\D/g, "").slice(-2);
+  if (!digits) {
+    return { buffer: "", display: "00" };
+  }
+  if (digits.length === 1) {
+    return { buffer: digits, display: `0${digits}` };
+  }
+  return { buffer: digits, display: digits };
+}
+
+function applySegmentValue(input, buffer, moduleState) {
+  const safeBuffer = String(buffer ?? "").replace(/\D/g, "").slice(0, 2);
+  input.dataset.buffer = safeBuffer;
+  input.value = safeBuffer.length === 0 ? "00" : safeBuffer.length === 1 ? `0${safeBuffer}` : safeBuffer;
+  moduleState[input.name] = input.value;
+  persist();
 }
 
 function getHms(moduleState, prefix) {
