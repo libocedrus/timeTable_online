@@ -345,14 +345,21 @@ function formatOffset(targetTime) {
 function wireTimeGroups(panel, moduleState) {
   panel.querySelectorAll(".time-group").forEach((group) => {
     const inputs = [...group.querySelectorAll(".time-segment")];
+    const focusSegment = (targetInput, shouldReplace = true) => {
+      targetInput.dataset.replace = shouldReplace ? "true" : "false";
+      targetInput.focus();
+      targetInput.select();
+    };
 
     inputs.forEach((input) => {
       const normalized = normalizeSegmentValue(moduleState[input.name]);
       input.value = normalized.display;
       input.dataset.buffer = normalized.buffer;
       input.addEventListener("focus", () => {
-        input.dataset.replace = "true";
         input.select();
+      });
+      input.addEventListener("pointerdown", () => {
+        input.dataset.replace = "true";
       });
       input.addEventListener("click", () => {
         input.dataset.replace = "true";
@@ -376,14 +383,18 @@ function wireTimeGroups(panel, moduleState) {
           }
           if (index < inputs.length - 1) {
             const nextInput = inputs[index + 1];
-            nextInput.dataset.replace = "true";
-            nextInput.focus();
-            nextInput.select();
+            focusSegment(nextInput, false);
             nextInput.dataset.buffer = "";
             applySegmentValue(nextInput, event.key, moduleState);
             return;
           }
           applySegmentValue(input, event.key, moduleState);
+          return;
+        }
+
+        if ((event.key === "Enter" || event.key === "NumpadEnter") && index < inputs.length - 1) {
+          event.preventDefault();
+          focusSegment(inputs[index + 1], true);
           return;
         }
 
@@ -396,9 +407,7 @@ function wireTimeGroups(panel, moduleState) {
           if (buffer.length === 0) {
             if (index > 0) {
               const prevInput = inputs[index - 1];
-              prevInput.focus();
-              prevInput.select();
-              prevInput.dataset.replace = "false";
+              focusSegment(prevInput, false);
               const prevBuffer = prevInput.dataset.buffer || "";
               applySegmentValue(prevInput, prevBuffer.slice(0, -1), moduleState);
             }
@@ -410,13 +419,11 @@ function wireTimeGroups(panel, moduleState) {
 
         if (event.key === "ArrowLeft" && index > 0) {
           event.preventDefault();
-          inputs[index - 1].focus();
-          inputs[index - 1].select();
+          focusSegment(inputs[index - 1], true);
         }
         if (event.key === "ArrowRight" && index < inputs.length - 1) {
           event.preventDefault();
-          inputs[index + 1].focus();
-          inputs[index + 1].select();
+          focusSegment(inputs[index + 1], true);
         }
       });
     });
